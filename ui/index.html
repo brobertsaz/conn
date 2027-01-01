@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Conn</title>
+<link rel="stylesheet" href="vendor/xterm.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Conn</h1>
+  <button id="launch">Launch agent</button>
+  <button id="options">Settings</button>
+</header>
+<main>
+  <section id="scope" aria-label="Agents">
+    <canvas id="radar" aria-hidden="true"></canvas>
+    <div id="ships"></div>
+    <p id="empty">No Claude sessions running</p>
+    <div id="call" role="alert" hidden><div><p></p><pre></pre></div><button></button><button class="go"></button></div>
+  </section>
+  <div id="right">
+    <section id="term" aria-label="Terminal">
+      <nav><div id="tabs" role="tablist"></div><button id="plus" aria-label="New terminal">+</button><button id="close">Close tab</button></nav>
+      <div id="panes"></div>
+      <p id="readonly" hidden>This session is running outside Conn. You can read it here and reply where you started it.</p>
+    </section>
+    <section id="gauges" aria-label="This computer">
+      <canvas id="globe" role="img" aria-label="Countries this computer is connected to"></canvas>
+      <div id="sys">
+        <p><span>Processor</span><span id="cpu"></span></p><div id="cores"></div>
+        <p><span>Memory</span><span id="mem"></span></p><div id="ram"></div>
+        <p><span>Network</span><span id="rate"></span></p><canvas id="net" aria-hidden="true"></canvas>
+      </div>
+    </section>
+  </div>
+</main>
+<dialog id="launcher">
+  <form>
+    <h2>Launch agent</h2>
+    <label for="folder">Project folder</label>
+    <div class="row"><input id="folder" required autocomplete="off" spellcheck="false"><button type="button" id="browse">Choose</button></div>
+    <label for="task">Task</label>
+    <textarea id="task" rows="4"></textarea>
+    <p id="problem" role="alert"></p>
+    <div class="row end"><button type="button" id="cancel">Cancel</button><button class="go">Launch</button></div>
+  </form>
+</dialog>
+<dialog id="settings" aria-labelledby="settings-title">
+  <form method="dialog">
+    <h2 id="settings-title">Settings</h2>
+    <fieldset id="colors"><legend>Color</legend><label data-color="teal"><input type="radio" name="color" value="teal">Teal</label><label data-color="navy"><input type="radio" name="color" value="navy">Navy</label><label data-color="graphite"><input type="radio" name="color" value="graphite">Graphite</label><label data-color="forest"><input type="radio" name="color" value="forest">Forest</label><label data-color="violet"><input type="radio" name="color" value="violet">Violet</label></fieldset>
+    <fieldset><legend>Show</legend>
+      <label class="check"><input type="checkbox" name="globe">Globe</label>
+      <label class="check"><input type="checkbox" name="gauges">Processor, memory and network</label>
+    </fieldset>
+    <fieldset><legend>Sound</legend>
+      <label class="check"><input type="checkbox" name="sound">Alerts and voice</label>
+      <label class="check voice">Voice <select name="voice"><option value="">Mac default</option></select></label>
+      <label class="check"><input type="checkbox" name="clicks">Typing clicks</label>
+    </fieldset>
+    <fieldset><legend>Terminal text size</legend>
+      <div class="row"><button type="button" id="smaller" aria-label="Smaller text">−</button><output id="size"></output><button type="button" id="bigger" aria-label="Larger text">+</button></div>
+    </fieldset>
+    <div class="row end"><button type="button" id="reset">Restore defaults</button><button class="go">Done</button></div>
+  </form>
+</dialog>
+<script type="module" src="main.js"></script>
+</body>
+</html>

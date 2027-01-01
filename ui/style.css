@@ -1,0 +1,123 @@
+@font-face{font-family:Barlow;font-weight:500;src:url(vendor/barlow-500.woff2)}
+@font-face{font-family:Barlow;font-weight:600;src:url(vendor/barlow-600.woff2)}
+@font-face{font-family:Barlow;font-weight:700;src:url(vendor/barlow-700.woff2)}
+@font-face{font-family:Mono;font-weight:400;src:url(vendor/mono-400.woff2)}
+@font-face{font-family:Mono;font-weight:700;src:url(vendor/mono-700.woff2)}
+:root{color-scheme:dark;--ask:#fff05a}
+[data-color=teal]{--bg:#06232a;--disc:#0c3a43;--line:#2f7480;--ink:#e6f7f5;--soft:#9ccfd0;--plume:#6fdccb;--well:#03151a;--bar:#0a2f37}
+[data-color=navy]{--bg:#0a1a33;--disc:#14294c;--line:#3f68a8;--ink:#e8f0ff;--soft:#a6c0ea;--plume:#7fb4ff;--well:#050e1e;--bar:#0f2240}
+[data-color=graphite]{--bg:#1b1d20;--disc:#2b2e33;--line:#646b75;--ink:#f3f4f5;--soft:#b9bfc7;--plume:#d5dae0;--well:#0f1012;--bar:#232629}
+[data-color=forest]{--bg:#0c2416;--disc:#153a25;--line:#3d7d57;--ink:#e9f7ee;--soft:#a3cfb3;--plume:#8fe0a9;--well:#06140c;--bar:#102e1c}
+[data-color=violet]{--bg:#1e1533;--disc:#31234f;--line:#7059a8;--ink:#f1ebff;--soft:#c1b0e6;--plume:#b79cff;--well:#100a1e;--bar:#271b42}
+/* Fixed here so the radar turning red leaves them alone. */
+body{--dark:var(--bg);--raise:var(--disc)}
+/* Yellow means one thing only: an agent needs you. Red means one thing only: a test failed. */
+.alert{--bg:#d81b17;--disc:#b3100e;--line:#f2625a;--ink:#ffffff;--soft:#fff0ec;--plume:#ffc2b0}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;height:100vh;overflow:hidden;background:var(--bg);color:var(--ink);font:500 18px/1.3 Barlow,sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr);user-select:none;-webkit-user-select:none;cursor:default}
+header{display:flex;align-items:center;gap:8px;padding:12px 24px 0}
+h1{font-size:34px;line-height:1;font-weight:700;margin:0 auto 0 0}
+button{font:600 18px/1 Barlow,sans-serif;color:var(--ink);background:transparent;border:1.5px solid var(--line);border-radius:3px;min-height:40px;padding:0 16px;white-space:nowrap}
+button:hover{background:var(--disc)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;padding:12px 24px 24px;min-height:0}
+#scope{position:relative;color:var(--ink);min-height:0;overflow:hidden}
+#radar{position:absolute;inset:0;width:100%;height:calc(100% - 84px)}
+#empty{position:absolute;inset:auto 0 24px;margin:0;text-align:center;font-size:21px;color:var(--soft)}
+.ship{position:absolute;left:0;top:0;width:140px;min-height:84px;padding:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none}
+.ship>*{pointer-events:auto}
+.ship:hover{background:none;z-index:2}
+.ship svg{width:48px;height:48px;overflow:visible}
+.ship path{fill:var(--ink)}
+.ship span{max-width:140px;overflow:hidden;text-overflow:ellipsis;padding:4px 8px;border-radius:2px;background:var(--bg);font-size:17px;line-height:1.1}
+.ship small{display:block;font-size:15px;font-weight:500}
+.ship.on{z-index:1}
+.ship.on span{background:var(--ink);color:var(--dark)}
+.ship.ask path{fill:var(--ask)}
+.ship.ask span{background:var(--ask);color:var(--dark)}
+.ship.fail path{fill:#fff}
+.ship.idle path{fill:var(--soft)}
+.ship.ended path{fill:var(--line)}
+#call{position:absolute;inset:auto 0 0;display:flex;align-items:center;gap:10px;padding:12px 12px 12px 18px;border-radius:3px;background:var(--ask);color:var(--dark);z-index:3}
+#call>div{flex:1}
+#call p{margin:0;font-size:21px;line-height:1.15;overflow-wrap:anywhere}
+#call pre{margin:6px 0 0;max-height:30vh;overflow:auto;font:400 14px/1.5 Mono,monospace;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+#call button{color:var(--dark);border-color:var(--dark)}
+#call button:hover{background:#ffffff80}
+#call .go{background:var(--dark);color:var(--ask)}
+#call .go:hover{background:var(--raise)}
+#call.bad{background:#b3100e;color:#fff}
+#call.bad button{color:#fff;border-color:#fff}
+#call.bad button:hover{background:#d81b17}
+#call.good{background:var(--ink)}
+#call.good .go{color:var(--ink)}
+#call.bad .go{background:#fff;color:#b3100e}
+#call.bad .go:hover{background:#ffe3e0}
+#right{display:grid;grid-template-rows:minmax(0,1.7fr) minmax(0,1fr);gap:20px;min-height:0}
+#right:has(#gauges[hidden]){grid-template-rows:minmax(0,1fr)}
+#term{background:var(--well);color:var(--ink);border-radius:4px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+#readonly{margin:0;padding:10px 14px;background:var(--bar);color:var(--soft);font-size:17px}
+nav{display:flex;background:var(--bar)}
+#tabs{display:flex;min-width:0;overflow-x:auto;scrollbar-width:none}
+#tabs::-webkit-scrollbar{display:none}
+nav button{border:0;border-radius:0;color:var(--soft);font-size:17px;flex:none;outline-offset:-3px}
+/* Tabs shrink to fit, the open one last. Past about ten they scroll, and + stays put. */
+#tabs button{flex:0 1 auto;min-width:56px;max-width:240px;padding-inline:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tabs [aria-selected=true]{flex-shrink:0}
+#close{margin-left:auto}
+nav button:hover{background:var(--raise)}
+nav [aria-selected=true]{background:var(--well);color:var(--ink)}
+nav .ask{color:#fff05a}
+nav .fail{color:#ff8d78}
+#panes{position:relative;margin:10px 4px 8px 14px}
+.pane{position:absolute;inset:0}
+.log{overflow-y:auto;padding-right:10px;font-size:calc(var(--text) + 3px);line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+.log>*{margin:0 0 14px}
+.log .me{padding:10px 14px;border-radius:3px;background:var(--raise);font-weight:600}
+.log code{font:400 .86em Mono,monospace;color:var(--plume)}
+.log b{font-weight:700}
+.log details{color:var(--soft);font-size:calc(var(--text) + 1px)}
+.log details div{padding-left:18px}
+.log .bad{color:#ff8d78;font-weight:700}
+.log .good{color:#8fdc9a;font-weight:700}
+#gauges{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:minmax(0,1fr);gap:24px;min-height:0}
+#gauges:has([hidden]){grid-template-columns:minmax(0,1fr)}
+#globe{width:100%;height:100%;min-height:0;display:block}
+#sys{display:grid;grid-template-rows:auto minmax(0,1.4fr) auto 8px auto minmax(0,1fr);gap:5px;min-height:0}
+#sys p{display:flex;justify-content:space-between;margin:0;font-weight:600;line-height:1.2}
+#cores{display:flex;gap:4px}
+#cores i,#ram{flex:1;background:var(--disc);position:relative;overflow:hidden}
+#cores i::after,#ram::after{content:"";position:absolute;inset:0;background:var(--ink);transform-origin:bottom;transform:scaleY(var(--v,0));transition:transform .5s}
+#ram::after{transform-origin:left;transform:scaleX(var(--v,0))}
+#net{width:100%;height:100%;min-height:0;display:block}
+dialog{color-scheme:light;width:min(560px,90vw);padding:24px;border:0;border-radius:4px;background:var(--ink);color:var(--dark)}
+dialog::backdrop{background:#000000a6}
+dialog form{display:grid;gap:8px}
+h2{margin:0 0 8px;font-size:28px;line-height:1}
+label{font-weight:600}
+.row{display:flex;gap:8px}
+.row input{flex:1}
+.end{justify-content:flex-end}
+#launcher input,#launcher textarea{width:100%;padding:10px;font:400 14px/1.5 Mono,monospace;color:var(--dark);background:#fff;border:1.5px solid var(--line);border-radius:3px;resize:none}
+dialog button{color:var(--dark);border-color:var(--dark)}
+dialog button:hover{background:#fff}
+dialog .go{background:var(--dark);color:var(--ink)}
+dialog .go:hover{background:var(--raise)}
+dialog :focus-visible{outline-color:var(--line)}
+#problem{margin:0;min-height:24px;color:#b3100e;font-weight:600}
+fieldset{margin:0 0 16px;padding:0;border:0}
+legend{padding:0 0 6px;font-weight:600}
+#colors{display:flex;flex-wrap:wrap;gap:8px}
+#colors legend{width:100%}
+#colors label{flex:1;padding:22px 10px 8px;border-radius:3px;background:var(--bg);color:var(--ink);line-height:1.1}
+#colors input{position:absolute;opacity:0}
+#colors label:has(:checked){outline:3px solid #000;outline-offset:2px}
+.check{display:flex;align-items:center;gap:10px;min-height:36px;font-weight:500}
+.check input{width:20px;height:20px;margin:0;accent-color:var(--dark)}
+.voice{padding-left:30px}
+select{flex:1;max-width:280px;height:36px;padding:0 8px;font:500 17px Barlow,sans-serif;color:var(--dark);background:#fff;border:1.5px solid var(--line);border-radius:3px}
+select:disabled{opacity:.5}
+#settings .row{align-items:center}
+#size{min-width:40px;text-align:center;font-weight:600}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
