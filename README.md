@@ -1,12 +1,28 @@
+<div align="center">
+
+<img src="icon.svg" width="96" alt="">
+
 # Conn
 
-See all your Claude Code sessions at once, and which one needs you.
+**See all your Claude Code sessions at once, and which one needs you.**
 
-Conn is a Mac app with a radar on one side and real terminals on the other. Every Claude Code session on your Mac is a ship on the radar, labeled with what it's doing. When one needs you, it turns yellow. When its tests fail, the radar goes red.
+[Install](#install) · [The radar](#the-radar) · [Alerts](#alerts) · [Settings](#settings) · [Privacy](#privacy) · [Troubleshooting](#troubleshooting)
 
-Inspired by [eDEX-UI](https://github.com/GitSquared/edex-ui). None of its code is used.
+![Conn with five sessions on the radar. One has turned yellow, and a bar asks whether to approve the command it wants to run.](docs/approval.png)
 
-**Contents:** [Install](#install) · [First launch](#first-launch) · [The radar](#the-radar) · [Agents and watched sessions](#agents-and-watched-sessions) · [Alerts](#alerts) · [Terminals](#terminals) · [Globe and gauges](#globe-and-gauges) · [Settings](#settings) · [Shortcuts](#shortcuts) · [Privacy](#privacy) · [Troubleshooting](#troubleshooting) · [Limits](#limits) · [Development](#development)
+</div>
+
+Conn is a Mac app with a radar on one side and real terminals on the other. Every Claude Code session on your Mac is a ship on the radar, labeled with what it's doing.
+
+- **Yellow means it needs you.** Approve or deny a command without hunting for the right window.
+- **Red means a test failed.** You see it when it happens, not when you get back to that tab.
+- **It finds your other sessions by itself.** Anything running in another terminal, an editor or the Claude desktop app shows up too.
+- **It speaks, if you let it.** Turn on sound and it calls out when a session needs you, finishes or breaks a test.
+- **Conn sends nothing off your Mac.** No account, no analytics, and your Claude Code settings aren't touched.
+
+It's inspired by [eDEX-UI](https://github.com/GitSquared/edex-ui), the sci-fi terminal. None of its code is used.
+
+<sub>The sessions in these pictures are made up.</sub>
 
 ## Install
 
@@ -24,17 +40,8 @@ There is no ready-made download yet, so you build it once and then use it like a
 
 ```bash
 git clone https://github.com/brobertsaz/conn.git
-```
-
-```bash
 cd conn
-```
-
-```bash
 npm install
-```
-
-```bash
 npm run build
 ```
 
@@ -104,6 +111,8 @@ What you can do with a session depends on where it was started.
 | Says when it has a question or a plan | Yes | Yes |
 | Red alert when tests fail | Yes | Yes |
 
+![A session running outside Conn, shown as a conversation, in the navy color with the globe and gauges hidden.](docs/conversation.png)
+
 **An agent you launch** is ordinary Claude Code in a Conn terminal, with your usual settings, sign-in and permissions.
 
 **A watched session** is one running in another terminal, an editor or the Claude desktop app. Click its ship to read your messages and Claude's replies. The actions in between are folded into one line, which you can click to open. Closing its tab only hides it. The ship leaves the radar after 10 quiet minutes.
@@ -115,6 +124,8 @@ A bar appears on the radar when something needs attention. Approvals and questio
 **Approvals.** When an agent you launched asks permission, the bar shows the command or file, with **Approve** and **Deny**. You can also answer in its terminal. If your Claude Code permission mode doesn't ask, there is nothing to approve here either.
 
 **Questions and plans.** **Show me** opens the session, because these need more than a yes or no.
+
+![The radar has turned red because a test failed in one session. The bar offers Dismiss and Show me.](docs/red-alert.png)
 
 **Failed tests.** The radar turns red and the bar names the session. **Dismiss** silences it until that session's tests fail again. When the tests pass, the bar says so for a few seconds. The red also clears when the agent ends its turn or you give it a new task, even if the tests still fail.
 
@@ -147,6 +158,8 @@ You can hide these to make the terminal taller.
 ## Settings
 
 Open with **Settings** or `⌘,`. Changes apply at once and are remembered.
+
+<p align="center"><img src="docs/settings.png" width="480" alt="The Settings window: color, what to show, sound, voice and text size."></p>
 
 | Setting | Choices | Default |
 |---|---|---|
@@ -186,17 +199,47 @@ If your Mac is set to reduce motion, the radar and globe hold still.
 
 ## Troubleshooting
 
-**"Claude Code isn't installed, or isn't on your PATH."** Run `which claude` in a Conn terminal. If it finds nothing, install Claude Code or add it to your PATH, then quit and reopen Conn.
+<details>
+<summary><b>"Claude Code isn't installed, or isn't on your PATH."</b></summary>
 
-**A session isn't on the radar.** It may have been quiet for more than 10 minutes, or the radar may be full. Send it a message, or close an agent you've finished with.
+Run `which claude` in a Conn terminal. If it finds nothing, install Claude Code or add it to your PATH, then quit and reopen Conn.
 
-**The approval bar never appears.** The session was started outside Conn, or its permission mode doesn't ask.
+</details>
 
-**Tests failed but nothing turned red.** Conn may not recognize the command that ran them. The list is `TEST` in [`ui/agents.js`](ui/agents.js).
+<details>
+<summary><b>A session isn't on the radar.</b></summary>
 
-**No sound.** Turn on **Alerts and voice**, then click anywhere in the window. macOS blocks tones until you've clicked or typed once.
+It may have been quiet for more than 10 minutes, or the radar may be full. Send it a message, or close an agent you've finished with.
 
-**A Mac refuses to open a copy you sent it.** The app isn't notarized by Apple. Build it on that Mac instead.
+</details>
+
+<details>
+<summary><b>The approval bar never appears.</b></summary>
+
+The session was started outside Conn, or its permission mode doesn't ask.
+
+</details>
+
+<details>
+<summary><b>Tests failed but nothing turned red.</b></summary>
+
+Conn may not recognize the command that ran them. The list is `TEST` in [`ui/agents.js`](ui/agents.js).
+
+</details>
+
+<details>
+<summary><b>No sound.</b></summary>
+
+Turn on **Alerts and voice**, then click anywhere in the window. macOS blocks tones until you've clicked or typed once.
+
+</details>
+
+<details>
+<summary><b>A Mac refuses to open a copy you sent it.</b></summary>
+
+The app isn't notarized by Apple. Build it on that Mac instead.
+
+</details>
 
 ## Limits
 
@@ -217,6 +260,9 @@ npm test
 
 Conn is built with [Tauri](https://tauri.app): a Rust backend and plain JavaScript with no bundler.
 
+<details>
+<summary><b>Where things are</b></summary>
+
 | Path | What's there |
 |---|---|
 | `ui/main.js` | Tabs, ships, alerts and the launch window |
@@ -229,6 +275,8 @@ Conn is built with [Tauri](https://tauri.app): a Rust backend and plain JavaScri
 | `src-tauri/src/event.rs` | Trims events and reads test totals |
 | `src-tauri/src/stats.rs` | Gauges and country lookup |
 | `src-tauri/src/voice.rs` | Speaks through the Mac's `say` command |
+
+</details>
 
 **Launched agents** run as `claude --settings <file>`, which adds [hooks](https://code.claude.com/docs/en/hooks) for that session only. The hooks post to a server on `127.0.0.1` that requires a random token, made fresh each time Conn starts. A permission request is held open until you answer in Conn or in the terminal.
 
