@@ -1,6 +1,6 @@
 //! Watches Claude Code sessions started anywhere else by reading the ends of their transcripts.
 //! The transcript format is undocumented, so anything unfamiliar is skipped.
-use crate::{event::{slim, tests_failed}, Owned};
+use crate::{event::{ran, slim, tests_failed}, Owned};
 use serde_json::{json, Value};
 use std::{collections::HashMap, fs::File, io::{Read, Seek, SeekFrom}, path::{Path, PathBuf}, time::{Duration, SystemTime}};
 use tauri::{AppHandle, Emitter, Manager};
@@ -83,7 +83,7 @@ fn parse(line: &str, out: &mut Vec<Value>, folder: &mut Option<String>, name: &m
                 match b["type"].as_str() {
                     Some("tool_result") => {
                         let kind = if b["is_error"] == true { "PostToolUseFailure" } else { "PostToolUse" };
-                        out.push(json!({ "kind": kind, "use": b["tool_use_id"], "failed": tests_failed(&d["toolUseResult"]).or(tests_failed(&b["content"])) }));
+                        out.push(json!({ "kind": kind, "use": b["tool_use_id"], "ran": b["is_error"] != true || ran(&b["content"]), "failed": tests_failed(&d["toolUseResult"]).or(tests_failed(&b["content"])) }));
                     }
                     Some("text") => text = text.or(b["text"].as_str()),
                     _ => {}

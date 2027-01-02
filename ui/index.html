@@ -42,6 +42,7 @@
     <div class="row"><input id="folder" required autocomplete="off" spellcheck="false"><button type="button" id="browse">Choose</button></div>
     <label for="task">Task</label>
     <textarea id="task" rows="4"></textarea>
+    <label class="check"><input type="checkbox" id="asks">Ask me before edits and commands</label>
     <p id="problem" role="alert"></p>
     <div class="row end"><button type="button" id="cancel">Cancel</button><button class="go">Launch</button></div>
   </form>
@@ -49,7 +50,7 @@
 <dialog id="settings" aria-labelledby="settings-title">
   <form method="dialog">
     <h2 id="settings-title">Settings</h2>
-    <fieldset id="colors"><legend>Color</legend><label data-color="teal"><input type="radio" name="color" value="teal">Teal</label><label data-color="navy"><input type="radio" name="color" value="navy">Navy</label><label data-color="graphite"><input type="radio" name="color" value="graphite">Graphite</label><label data-color="forest"><input type="radio" name="color" value="forest">Forest</label><label data-color="violet"><input type="radio" name="color" value="violet">Violet</label></fieldset>
+    <fieldset id="colors"><legend>Color</legend><label data-color="teal"><input type="radio" name="color" value="teal">Teal</label><label data-color="navy"><input type="radio" name="color" value="navy">Navy</label><label data-color="graphite"><input type="radio" name="color" value="graphite">Graphite</label><label data-color="forest"><input type="radio" name="color" value="forest">Forest</label><label data-color="violet"><input type="radio" name="color" value="violet">Violet</label><label data-color="sky"><input type="radio" name="color" value="sky">Sky</label><label data-color="mint"><input type="radio" name="color" value="mint">Mint</label><label data-color="lilac"><input type="radio" name="color" value="lilac">Lilac</label></fieldset>
     <fieldset><legend>Show</legend>
       <label class="check"><input type="checkbox" name="globe">Globe</label>
       <label class="check"><input type="checkbox" name="gauges">Processor, memory and network</label>

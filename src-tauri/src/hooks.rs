@@ -1,7 +1,7 @@
 //! A loopback HTTP server that Claude Code's hooks post to.
 //! Written on a plain socket because a permission request is held open until someone answers,
 //! and we must notice when Claude hangs up because it was answered in the terminal instead.
-use crate::{event::{slim, tests_failed}, Owned};
+use crate::{event::{ran, slim, tests_failed}, Owned};
 use serde_json::{json, Value};
 use std::{
     collections::HashMap,
@@ -102,6 +102,7 @@ fn handle(app: &AppHandle, s: TcpStream) -> std::io::Result<()> {
     app.state::<Owned>().0.lock().unwrap().insert(text("session_id"));
     let mut ev = json!({
         "agent": agent, "kind": kind, "tool": tool, "input": slim(&body["tool_input"]), "failed": tests_failed(&body["tool_response"]),
+        "ran": kind != "PostToolUseFailure" || ran(&body["error"]),
         "sub": body["agent_id"].is_string(),
         "prompt": text("prompt").chars().take(400).collect::<String>(),
     });

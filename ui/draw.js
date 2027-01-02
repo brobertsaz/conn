@@ -6,7 +6,7 @@ const TAU = Math.PI * 2, R = Math.random, $ = s => document.querySelector(s);
 const still = matchMedia('(prefers-reduced-motion:reduce)');
 let C = {}, alarm = {};
 export function colours() {
-  const read = el => { const s = getComputedStyle(el); return Object.fromEntries(['bg', 'disc', 'line', 'ink', 'soft', 'plume', 'ask'].map(k => [k, s.getPropertyValue('--' + k).trim()])); };
+  const read = el => { const s = getComputedStyle(el); return Object.fromEntries(['bg', 'disc', 'line', 'ink', 'soft', 'plume', 'ring'].map(k => [k, s.getPropertyValue('--' + k).trim()])); };
   C = read(document.body); alarm = read($('#scope')); // the radar alone turns red
 }
 function fit(c) {
@@ -42,11 +42,12 @@ function radar(ships, t, dt, calm) {
     const a = s.angle + (calm || docked ? 0 : Math.sin(t * .25 + s.slot) * .04);
     const px = cx + Math.cos(a) * s.r * rad, py = cy + Math.sin(a) * s.r * rad;
     s.el.style.transform = `translate(${px - 70}px,${py - 24}px)`;
+    s.el.lastChild.style.translate = `${Math.max(0, 70 - px) + Math.min(0, w - 70 - px)}px`; // keeps the label on screen
     s.el.firstChild.style.transform = `rotate(${a - Math.PI / 2}rad)`;
     if (s.state === 'ask' || s.state === 'fail') for (let k = 0; k < 2; k++) {
       const p = calm ? .5 : (t * .5 + k / 2) % 1;
       x.globalAlpha = 1 - p; circle(x, px, py, 26 + p * 50);
-      x.strokeStyle = s.state === 'ask' ? alarm.ask : alarm.ink; x.lineWidth = 3; x.stroke(); x.globalAlpha = 1;
+      x.strokeStyle = s.state === 'ask' ? alarm.ring : alarm.ink; x.lineWidth = 3; x.stroke(); x.globalAlpha = 1;
     }
     s.burn = Math.max(0, s.burn - dt * .6);
     if (!calm && s.state === 'work') for (let i = 0; i < (s.burn > 0 ? 5 : R() < .5); i++) {

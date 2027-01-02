@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newAgent, apply, answered, isTest, left, describe, status} from '../ui/agents.js';
+import {newAgent, apply, applyAll, answered, isTest, left, describe, status} from '../ui/agents.js';
 
 const run = (...events) => { const a = newAgent(1, 'x'); let last; for (const e of events) last = apply(a, e); return [a, last]; };
 const go = {kind: 'UserPromptSubmit', prompt: 'hi'};
@@ -30,6 +30,15 @@ test('failing tests raise the alert and passing tests clear it', () => {
 test('a failure hidden by the exit code still raises the alert', () => {
   assert.equal(run(go, {kind: 'PostToolUse', failed: true, ...bash('npm test; echo "exit=$?"')})[0].state, 'fail');
   assert.equal(run(go, {kind: 'PostToolUse', failed: true, ...bash('cat old.log')})[0].state, 'work');
+});
+test('a test run that was refused permission is not a failure', () => {
+  assert.equal(run(go, {kind: 'PostToolUseFailure', ran: false, ...bash('npm test')})[0].state, 'work');
+});
+test('events that arrive together sound only where they end up', () => {
+  const fail = {kind: 'PostToolUseFailure', ...bash('npm test')}, pass = {kind: 'PostToolUse', ...bash('npm test')};
+  const cue = (...events) => applyAll(newAgent(1, 'x'), events).cue;
+  assert.equal(cue(go, fail), 'fail'); assert.equal(cue(go, fail, {kind: 'Stop'}), 'dock');
+  assert.equal(cue(go, fail, pass), null); assert.equal(applyAll(run(go, fail)[0], [pass]).cue, 'clear');
 });
 test('an ordinary failed command is not an alert', () => {
   assert.equal(run(go, {kind: 'PostToolUseFailure', ...bash('grep test x')})[0].state, 'work');

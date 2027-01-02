@@ -1,6 +1,6 @@
 import {Terminal} from './vendor/xterm.mjs';
 import {FitAddon} from './vendor/addon-fit.mjs';
-import {newAgent, apply, answered, status} from './agents.js';
+import {newAgent, applyAll, answered, status} from './agents.js';
 import {colours, countries, network, start} from './draw.js';
 import * as sound from './sound.js';
 import * as options from './settings.js';
@@ -11,7 +11,7 @@ const make = (tag, cls = '', text = '') => { const e = document.createElement(ta
 const MAX_SHIPS = 12;
 const ANSI = {cursor: '#ffffff', red: '#ff7a63', green: '#8fdc9a', yellow: '#fff05a', blue: '#8fbcff', magenta: '#e0a8f0', cyan: '#7fe0d8', white: '#e6f7f5', brightBlack: '#6fa0a4', brightRed: '#ff9f8d', brightGreen: '#b4ecb8', brightYellow: '#fff79a', brightBlue: '#b8d4ff', brightMagenta: '#f0c4fa', brightCyan: '#aef0ea', brightWhite: '#ffffff'};
 
-const theme = () => { const s = getComputedStyle(document.body), v = k => s.getPropertyValue('--' + k).trim(); return {...ANSI, background: v('well'), cursorAccent: v('well'), foreground: v('ink'), selectionBackground: v('line'), black: v('bar')}; };
+const theme = () => { const s = getComputedStyle($('#term')), v = k => s.getPropertyValue('--' + k).trim(); return {...ANSI, background: v('well'), cursorAccent: v('well'), foreground: v('ink'), selectionBackground: v('line'), black: v('bar')}; };
 
 // A tab is a terminal, a terminal running an agent, or a read-only log of an agent started elsewhere.
 const tabs = [], ships = [];
@@ -93,8 +93,8 @@ function write(pane, cls, text) {
   const n = d.n = (d.n || 0) + 1;
   d.firstChild.textContent = n === 1 ? text : `${text} (and ${n - 1} earlier)`;
 }
-function happen(t, event, quiet) {
-  const {log, cue, burn} = apply(t.agent, event);
+function happen(t, events, quiet) {
+  const {log, cue, burn} = applyAll(t.agent, events);
   if (!t.term) for (const [cls, text] of log) {
     const end = t.pane.scrollHeight - t.pane.scrollTop - t.pane.clientHeight < 60;
     write(t.pane, cls, text); while (t.pane.childElementCount > 400) t.pane.firstChild.remove();
@@ -157,7 +157,8 @@ const slug = s => {
   for (const w of words) { if (out.length + w.length >= 20) break; out += '-' + w; }
   return out;
 };
-const box = $('#launcher'), folder = $('#folder'), task = $('#task');
+const box = $('#launcher'), folder = $('#folder'), task = $('#task'), asks = $('#asks');
+asks.checked = localStorage.asks === 'yes';
 $('#launch').onclick = () => { folder.value ||= localStorage.folder || ''; $('#problem').textContent = ''; box.showModal(); (folder.value ? task : folder).focus(); };
 $('#browse').onclick = async () => { const d = await dialog.open({directory: true, defaultPath: folder.value || undefined}); if (d) folder.value = d; };
 $('#cancel').onclick = () => box.close();
@@ -170,8 +171,8 @@ box.querySelector('form').onsubmit = async e => {
   const stem = name; while (tabs.some(t => t.name === name)) name = `${stem}-${n++}`;
   const before = active, t = addTab(name, addShip(nextId++, name));
   try {
-    await openTerminal(t, 'launch_agent', {folder: dir, task: words});
-    localStorage.folder = dir; task.value = ''; box.close(); t.term.focus();
+    await openTerminal(t, 'launch_agent', {folder: dir, task: words, asks: asks.checked});
+    localStorage.folder = dir; localStorage.asks = asks.checked ? 'yes' : 'no'; task.value = ''; box.close(); t.term.focus();
   } catch (e) {
     t.term.dispose(); remove(t); if (before) select(before);
     $('#problem').textContent = String(e);
@@ -183,12 +184,12 @@ const byId = id => tabs.find(t => t.id === id);
 const size = n => n >= 1e6 ? (n / 1e6).toFixed(1) + ' MB/s' : Math.round(n / 1e3) + ' KB/s';
 const on = (name, fn) => listen(name, e => fn(e.payload));
 await Promise.all([
-  on('hook', e => { const t = byId(e.agent); if (t?.agent && !(e.sub && e.kind === 'Stop')) { happen(t, e); render(); } }),
+  on('hook', e => { const t = byId(e.agent); if (t?.agent && !(e.sub && e.kind === 'Stop')) { happen(t, [e]); render(); } }),
   on('answered', e => { const t = byId(e.agent); if (t?.agent) { answered(t.agent, e.request); render(); } }),
   on('exit', e => {
     const t = byId(e.agent); if (!t) return;
     if (!t.agent) return close(t);
-    happen(t, {kind: 'exit'}); t.term.write(`\r\n\x1b[2mSession ended. Close this tab when you're done.\x1b[0m\r\n`); render();
+    happen(t, [{kind: 'exit'}]); t.term.write(`\r\n\x1b[2mSession ended. Close this tab when you're done.\x1b[0m\r\n`); render();
   }),
   on('seen', e => {
     const id = 'seen:' + e.session; let t = byId(id);
@@ -199,7 +200,7 @@ await Promise.all([
       t.agent.turns = 1; // it was going before we looked, so quiet means finished
     }
     t.name = t.agent.name = name;
-    for (const ev of e.events) happen(t, ev, e.replay);
+    happen(t, e.events, e.replay);
     if (e.replay && t.agent.state === 'fail') silenced = t.agent;
     render();
   }),
@@ -227,6 +228,8 @@ options.start(() => {
   colours(); network();
   for (const t of tabs) if (t.term) { t.term.options.theme = theme(); t.term.options.fontSize = options.settings.text; }
   if (active?.term) active.fit.fit();
+  // So the window's title is dark on the lighter colors.
+  win.getCurrentWindow().setTheme(getComputedStyle(document.body).getPropertyValue('--theme').trim()).catch(console.error);
   // The title bar takes its color from the window and the page behind it, so this sets both.
   webviewWindow.getCurrentWebviewWindow().setBackgroundColor(getComputedStyle(document.body).backgroundColor.match(/\d+/g).slice(0, 3).map(Number)).catch(console.error);
 });

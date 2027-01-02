@@ -44,6 +44,12 @@ pub fn tests_failed(result: &Value) -> Option<bool> {
     verdict
 }
 
+/// Whether a failed command ran at all. One that was refused permission has no exit code, and proves nothing about the tests.
+pub fn ran(error: &Value) -> bool {
+    let text = error.as_str().or_else(|| error.as_array()?.iter().find_map(|b| b["text"].as_str()));
+    text.is_some_and(|t| t.trim_start().starts_with("Exit code"))
+}
+
 /// Reads a totals line such as "# fail 1", "Tests: 1 failed, 2 passed" or "3 examples, 0 failures".
 fn failures(line: &str) -> Option<u64> {
     let w: Vec<&str> = line.split_whitespace().collect();
@@ -91,6 +97,12 @@ mod tests {
         for s in ["", "ok 1 - handles 3 failed logins", "retry after 2 failed"] { assert_eq!(t(s), None, "{s}"); }
         assert_eq!(tests_failed(&json!([{"type":"text","text":"# fail 1"}])), Some(true));
         assert_eq!(tests_failed(&json!({"hiddenRunFailure":"tests"})), Some(true));
+    }
+
+    #[test]
+    fn a_refused_command_did_not_run() {
+        assert!(ran(&json!("Exit code 1\n# fail 1")) && ran(&json!([{"type":"text","text":"Exit code 1"}])));
+        assert!(!ran(&json!("Permission for this action was denied.")) && !ran(&Value::Null));
     }
 
     #[test]

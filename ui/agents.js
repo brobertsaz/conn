@@ -63,7 +63,7 @@ export function apply(a, e) {
       if (!bad && tool === 'TaskCreate') a.tasks++;
       if (!bad && tool === 'TaskUpdate' && input?.status === 'completed') a.done++;
       if (!bad && input && 'added' in input) out.burn = true;
-      if (tool === 'Bash' && isTest(input?.command)) {
+      if (tool === 'Bash' && e.ran !== false && isTest(input?.command)) {
         // The totals in the output win over an exit code the command may have hidden.
         a.fails = bad || !!e.failed;
         if (a.fails) out.log.push(['bad', 'Tests failed']);
@@ -81,6 +81,19 @@ export function apply(a, e) {
       a.asks = []; a.fails = false; a.state = 'ended';
   }
   if (a.state !== before) out.cue = {ask: 'ask', fail: 'fail', idle: 'dock', work: before === 'fail' ? 'clear' : null}[a.state] || null;
+  return out;
+}
+
+// Applies events that arrived together. Only where they end up is sounded: a failure already over
+// by the time it is seen would sound the alarm with nothing red on the screen.
+export function applyAll(a, events) {
+  const out = {log: [], cue: null, burn: false}, before = a.state;
+  for (const e of events) {
+    const one = apply(a, e);
+    out.log.push(...one.log); out.burn ||= one.burn; out.cue = one.cue || out.cue;
+  }
+  const ends = {ask: 'ask', fail: 'fail', dock: 'idle', clear: 'work'}[out.cue];
+  if (ends !== a.state || (out.cue === 'clear' && before !== 'fail')) out.cue = null;
   return out;
 }
 

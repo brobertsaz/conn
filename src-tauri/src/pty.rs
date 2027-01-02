@@ -89,7 +89,7 @@ pub fn open_shell(app: AppHandle, id: u32, cols: u16, rows: u16, out: Channel<In
 }
 
 #[tauri::command(async)]
-pub fn launch_agent(app: AppHandle, id: u32, folder: String, task: String, cols: u16, rows: u16, out: Channel<InvokeResponseBody>) -> Res {
+pub fn launch_agent(app: AppHandle, id: u32, folder: String, task: String, asks: bool, cols: u16, rows: u16, out: Channel<InvokeResponseBody>) -> Res {
     let dir = match folder.strip_prefix('~') {
         Some(rest) => home().join(rest.trim_start_matches('/')),
         None => PathBuf::from(&folder),
@@ -106,6 +106,8 @@ pub fn launch_agent(app: AppHandle, id: u32, folder: String, task: String, cols:
     cmd.arg("--settings");
     cmd.arg(file);
     cmd.args(["--session-id", &session]);
+    // Overrides a default of auto mode, which decides by itself and so never asks.
+    if asks { cmd.args(["--permission-mode", "default"]); }
     if !task.trim().is_empty() { cmd.args(["--", task.trim()]); }
     cmd.cwd(dir);
     spawn(app, id, cmd, cols, rows, out)

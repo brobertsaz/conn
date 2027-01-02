@@ -9,6 +9,7 @@
     "dialog:allow-open",
     "dialog:allow-ask",
     "core:window:allow-set-background-color",
+    "core:window:allow-set-theme",
     "core:webview:allow-set-webview-background-color"
   ]
 }

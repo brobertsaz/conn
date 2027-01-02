@@ -73,8 +73,9 @@ There is nothing to undo in Claude Code.
 
 1. Conn opens with a terminal. Any Claude Code session active in the last 10 minutes is already on the radar.
 2. Click **Launch agent**, choose a project folder, and type a task. You can leave the task empty and type it in the terminal instead.
-3. If Claude Code hasn't worked in that folder before, it asks in the terminal whether you trust it. Answer there.
-4. The agent's ship appears and starts moving.
+3. Tick **Ask me before edits and commands** if you want to approve things yourself. Conn remembers your choice.
+4. If Claude Code hasn't worked in that folder before, it asks in the terminal whether you trust it. Answer there.
+5. The agent's ship appears and starts moving.
 
 Sound is off until you turn it on in **Settings**.
 
@@ -121,7 +122,7 @@ What you can do with a session depends on where it was started.
 
 A bar appears on the radar when something needs attention. Approvals and questions come before failed tests.
 
-**Approvals.** When an agent you launched asks permission, the bar shows the command or file, with **Approve** and **Deny**. You can also answer in its terminal. If your Claude Code permission mode doesn't ask, there is nothing to approve here either.
+**Approvals.** When an agent you launched asks permission, the bar shows the command or file, with **Approve** and **Deny**. You can also answer in its terminal. If Claude Code is set to auto mode it decides by itself and rarely asks, so tick **Ask me before edits and commands** when you launch. Commands your Claude Code settings already allow still run without asking.
 
 **Questions and plans.** **Show me** opens the session, because these need more than a yes or no.
 
@@ -163,7 +164,7 @@ Open with **Settings** or `⌘,`. Changes apply at once and are remembered.
 
 | Setting | Choices | Default |
 |---|---|---|
-| Color | Teal, navy, graphite, forest, violet | Teal |
+| Color | Dark: teal, navy, graphite, forest, violet. Light: sky, mint, lilac | Teal |
 | Globe | Show or hide | Shown |
 | Processor, memory and network | Show or hide | Shown |
 | Alerts and voice | On or off | Off |
@@ -171,7 +172,9 @@ Open with **Settings** or `⌘,`. Changes apply at once and are remembered.
 | Typing clicks | On or off | Off |
 | Terminal text size | 11 to 24 | 14 |
 
-Red isn't offered as a color, because it has to keep meaning that a test failed.
+The terminal stays dark on the light colors, because programs pick text colors that need it. Red isn't offered, because it has to keep meaning that a test failed.
+
+![Conn in the light sky color, with a dark terminal.](docs/sky.png)
 
 **Better voices.** The voices that come with a Mac sound robotic. You can download Premium and Enhanced ones in System Settings > Accessibility > Spoken Content. They should then be at the top of the list the next time you open Conn's Settings.
 
@@ -216,7 +219,7 @@ It may have been quiet for more than 10 minutes, or the radar may be full. Send 
 <details>
 <summary><b>The approval bar never appears.</b></summary>
 
-The session was started outside Conn, or its permission mode doesn't ask.
+The session was started outside Conn, or it's in a mode that doesn't ask, such as auto mode. Launch an agent with **Ask me before edits and commands** ticked.
 
 </details>
 
@@ -245,7 +248,7 @@ The app isn't notarized by Apple. Build it on that Mac instead.
 
 - Linux and Windows are untested, and the voice is Mac only.
 - Intel Macs are untested.
-- Approve and Deny are covered only by automated tests so far, not by use with a live agent.
+- Deny has been tested with a live Claude Code session, but not through Conn's own buttons. Approve has only been tested automatically.
 - Watching other sessions depends on a Claude Code file format that is undocumented, so an update could break it.
 
 ## Development
